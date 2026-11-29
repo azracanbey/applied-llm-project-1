@@ -1,4 +1,4 @@
-Demo video: link pending recording.
+[Watch the demo video](https://drive.google.com/file/d/1KY0oi5hficcRyiweHfqQdKE7xV0vaiQY/view?usp=sharing)
 
 # Harbor University registration assistant
 
