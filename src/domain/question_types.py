@@ -29,8 +29,7 @@ REQUIRED_TOOLS = {
 
 
 def classify(question):
-    """Return (category, id_missing): one of the five categories, plus whether a personal
-    question lacks the student id it needs."""
+    """Identify the evidence category and whether a personal question lacks a student ID."""
     has_id = bool(STUDENT_ID.search(question))
     has_code = bool(COURSE_CODE.search(STUDENT_ID.sub(' ', question)))
     record, decision = bool(RECORD.search(question)), bool(DECISION.search(question))

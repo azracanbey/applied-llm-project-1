@@ -168,8 +168,10 @@ class Assistant:
                 except Exception as exc:
                     content = json.dumps({'error': f'{name} failed: {exc}'})
                 if name == 'search_regulations':
-                    passages.extend(returned_passages(content))
-                    for source in returned_sources(content):
+                    retrieved = returned_passages(content)
+                    passages.extend(retrieved)
+                    for passage in retrieved:
+                        source = Source(document=passage['document'], page=passage['page'])
                         sources[(source.document, source.page)] = source
                 result.tool_outputs.append({'tool': name, 'args': args, 'call_id': request['id'], 'content': deepcopy(content)})
                 messages.append({'role': 'tool', 'tool_call_id': request['id'], 'content': content})
