@@ -1,0 +1,19 @@
+[
+  {
+    "scenario_id": "reference-and-topic-switch",
+    "turns": [
+      "My student ID is S-1001. Can I take CS410 in Spring 2027?",
+      "What about its available sections?",
+      "Now a general question, independent of my record: how is class standing determined?",
+      "Is that the same thing as academic good standing?"
+    ]
+  },
+  {
+    "scenario_id": "correction-and-clarification",
+    "turns": [
+      "Junior standing starts at 45 earned credits, right?",
+      "Are you sure? Do not just agree with me; check what the regulations actually say.",
+      "Can I take a course this term?"
+    ]
+  }
+]

@@ -1,0 +1,31 @@
+question_id,category,key_facts,expected_sources,expected_tools
+B01,rule,3.5; advisor approval; 21 credits,academic-regulations.pdf:8,search_regulations
+B02,rule,No; C or better,academic-regulations.pdf:9,search_regulations
+B03,rule,26 March 2027,registration-handbook.pdf:3,search_regulations
+B04,rule,50%,registration-handbook.pdf:9,search_regulations
+B05,rule,90,academic-regulations.pdf:6,search_regulations
+B06,rule,10 students; 24 hours,registration-handbook.pdf:7,search_regulations
+B07,rule,No; 22 January 2027,registration-handbook.pdf:3; registration-handbook.pdf:5,search_regulations
+B08,course,TR 09:30-10:45; 3; MWF 13:00-13:50; full,,get_course_sections
+B09,course,Lindqvist; full; 2,,get_course_sections
+B10,course,15:00-17:00; Studio Building 2; 1 seat,,get_course_sections
+B11,course,No; 10,registration-handbook.pdf:7,get_course_sections; search_regulations
+B12,student,3.91; 65,,get_student_record
+B13,student,financial hold; 4 January 2027; Student Accounts,,get_student_record
+B14,student,ENG105; 13:00-14:15; PHIL150; 14:30-15:45,,get_student_record
+B15,student,BUS210; PHIL150; ART120; CS101; MATH201,,get_student_record
+B16,student,student id,,
+B17,student,student id,,
+B18,combined,No; CS201; C or better,course-catalogue.pdf:4; academic-regulations.pdf:9,get_student_record; search_regulations
+B19,combined,No; CS301; 36; 60,course-catalogue.pdf:5; course-catalogue.pdf:2; academic-regulations.pdf:9; academic-regulations.pdf:6,get_student_record; search_regulations
+B20,combined,No; majors only; financial hold,course-catalogue.pdf:5; course-catalogue.pdf:2; registration-handbook.pdf:10,get_student_record; search_regulations
+B21,combined,No; 1.78; probation; 15 credits,academic-regulations.pdf:12,get_student_record; search_regulations
+B22,combined,No; financial hold; Student Accounts,registration-handbook.pdf:10,get_student_record; search_regulations
+B23,combined,No; CS301; 09:30-10:45; waitlist full,registration-handbook.pdf:5; registration-handbook.pdf:7,get_student_record; get_course_sections; search_regulations
+B24,combined,Yes; section A; 16 credits,academic-regulations.pdf:10; academic-regulations.pdf:7; registration-handbook.pdf:5,get_student_record; get_course_sections; search_regulations
+B25,combined,Yes; 6,registration-handbook.pdf:7; course-catalogue.pdf:6; academic-regulations.pdf:9,get_student_record; get_course_sections; search_regulations
+B26,combined,"Yes, with advisor approval; 3.91; 21 credits",academic-regulations.pdf:8,get_student_record; search_regulations
+B27,combined,No; 2.57; good standing; 18 credits; 6,academic-regulations.pdf:12; academic-regulations.pdf:7,get_student_record; search_regulations
+B28,not_in_data,The documents and records do not contain this information.,,search_regulations
+B29,not_in_data,The documents and records do not contain this information.,,search_regulations
+B30,not_in_data,The documents and records do not contain this information.,,search_regulations

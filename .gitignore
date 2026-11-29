@@ -6,3 +6,5 @@ answers*.jsonl
 !answers.jsonl
 scores*.csv
 .DS_Store
+artifacts/
+.uv-cache/

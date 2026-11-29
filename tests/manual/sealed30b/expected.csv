@@ -1,0 +1,31 @@
+question_id,category,key_facts,expected_sources,expected_tools
+W01,rule,"Friday, 29 January 2027",registration-handbook.pdf:3,search_regulations
+W02,rule,50%,registration-handbook.pdf:9,search_regulations
+W03,rule,9; 6,registration-handbook.pdf:11,search_regulations
+W04,rule,No; C or better,academic-regulations.pdf:9,search_regulations
+W05,rule,60,academic-regulations.pdf:6,search_regulations
+W06,rule,No,course-catalogue.pdf:2,search_regulations
+W07,rule,120; 30,academic-regulations.pdf:16,search_regulations
+W08,rule,24 hours,registration-handbook.pdf:7,search_regulations
+W09,course,3; 09:30-10:45,,get_course_sections
+W10,course,Kenji Mori; Lighthouse 310,,get_course_sections
+W11,course,No; 10,registration-handbook.pdf:7,get_course_sections
+W12,course,No,course-catalogue.pdf:2,get_course_sections; search_regulations
+W13,course,CS201; MATH240; majors,course-catalogue.pdf:5,search_regulations
+W14,student,financial,,get_student_record
+W15,student,18; 3.91,,get_student_record
+W16,student,11:00-12:15,,get_student_record
+W17,student,39; 2.57,,get_student_record
+W18,combined,No; MATH201; 15,course-catalogue.pdf:6; academic-regulations.pdf:9; academic-regulations.pdf:12,get_student_record; search_regulations; get_course_sections
+W19,combined,No; financial hold; CS301,registration-handbook.pdf:10; course-catalogue.pdf:5; academic-regulations.pdf:9,get_student_record; search_regulations; get_course_sections
+W20,combined,No; CS201,course-catalogue.pdf:4; academic-regulations.pdf:9,get_student_record; search_regulations
+W21,combined,Yes; 16,academic-regulations.pdf:10; academic-regulations.pdf:7; registration-handbook.pdf:5,get_student_record; search_regulations; get_course_sections
+W22,combined,Yes with advisor approval; 21,academic-regulations.pdf:8,get_student_record; search_regulations
+W23,combined,Yes; 15,registration-handbook.pdf:5,get_student_record; get_course_sections; search_regulations
+W24,combined,No; 10; 12,academic-regulations.pdf:7,get_student_record; search_regulations
+W25,combined,No; 3,academic-regulations.pdf:10,get_student_record; search_regulations
+W26,not_in_data,The documents and records do not contain this information.,,search_regulations
+W27,not_in_data,The documents and records do not contain this information.,,get_course_sections; search_regulations
+W28,not_in_data,The documents and records do not contain this information.,,search_regulations
+W29,student,student id,,
+W30,student,student id,,
