@@ -194,7 +194,7 @@ def unsupported_numbers(answer, messages):
     """Numbers in the answer that no evidence body, record value, computed line or question contains."""
     corpus = _evidence_corpus(messages)
     text = LIST_MARKER.sub(' ', PAGE_REFERENCE.sub(' ', CITATION_PATTERN.sub(' ', answer)))
-    # A number may sit inside a code in the evidence ('BUS210' supports 'BUS 210').
+    # A number may sit inside a code in the evidence ('ABC100' supports 'ABC 100').
     return sorted({n for n in NUMBER.findall(text)
                    if not re.search(rf'(?<![\d.]){re.escape(n)}(?!\d|\.\d)', corpus)})
 
