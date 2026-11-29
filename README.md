@@ -28,13 +28,15 @@ uv run python score.py
 
 In chat, include a student ID for a personal question. Follow-ups share the session history. Type `quit` to see token totals. Batch accepts any CSV with `question_id` and `question` columns, starts each question with an empty history and overwrites the root `answers.jsonl`. It prints the token totals and estimated commercial cost. The committed answers are from the practice run.
 
+Questions are routed by the type of evidence they need: regulations, student records, course sections or a combination. After a tool call, the assistant can prompt for a missing source. The model reads the tool results and writes the answer.
+
 ## Code layout
 
 | Directory | Responsibility |
 | --- | --- |
 | `src/presentation/` | Chat input, streaming output and batch CSV/JSONL |
-| `src/application/` | Shared tool loop, evidence synthesis and citations |
-| `src/domain/` | Answer schemas, question types and registration checks |
+| `src/application/` | Shared tool loop, source routing and citations |
+| `src/domain/` | Answer schemas, question types and tool-result handling |
 | `src/infrastructure/` | PDF reader and read-only MCP tools |
 | `src/persistence/` | Chunking, index construction and hybrid search over the required InMemoryVectorStore |
 
@@ -93,9 +95,5 @@ register, drop, send a message or change a record; every tool is read-only.
 Use the available read-only tools without asking permission to perform a lookup
 that the user has already requested. A section with seats is not by itself
 evidence of personal eligibility.
-Tool evidence may include source-extracted requirements and client-computed
-record comparisons. Their scope is limited: a failed recorded requirement is
-not satisfied by a free seat; passing the listed checks is not full eligibility.
-Explain unknown checks as unknown rather than treating them as passed.
 Answer in the user's language and address all parts of the question.
 ```

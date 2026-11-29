@@ -49,7 +49,7 @@ async def run(cases, scenarios):
                       'rrf_constant': config.RRF_CONSTANT, 'dense_weight': config.RRF_DENSE_WEIGHT,
                       'lexical_weight': config.RRF_LEXICAL_WEIGHT},
         'preserve_exact_course_codes': config.RETRIEVAL_PRESERVE_COURSE_CODES,
-        'record_checks_enabled': config.ENABLE_RECORD_CHECKS,
+        'advising_mode': config.ADVISING_MODE,
         'code_sha256': {str(p.relative_to(config.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in [config.ROOT / 'config.py', *(config.ROOT / 'src').rglob('*.py')]},
         'recorded_answers': 0, 'stopped_answers': 0, 'errored_answers': 0,

@@ -66,41 +66,6 @@ def evidence_text(data):
     return json.dumps(data, ensure_ascii=False)
 
 
-def explicit_student_course(question):
-    """Return an unambiguous pair of identifiers from the current user message."""
-    students = {m.upper() for m in re.findall(r'\bS-\d+\b', question, re.I)}
-    # A space-separated department must be uppercase to avoid phrases like "Spring 2027".
-    course_tokens = re.findall(r'\b(?:[a-zA-Z]{2,8}\d{3,4}|[A-Z]{2,8}[ \t]+\d{3,4})\b', question)
-    courses = {''.join(code.split()).upper() for code in course_tokens}
-    if len(students) != 1 or len(courses) != 1:
-        return None
-    return next(iter(students)), next(iter(courses))
-
-
-def missing_followup_tools(pair, payloads):
-    """Offer missing sources after reading this student's record. No tool is dispatched here."""
-    if not pair:
-        return {}
-    student, course = pair
-    if not any(p.get('student', {}).get('student_id') == student for p in payloads):
-        return {}
-    missing = {}
-    if not any(p.get('passages') for p in payloads):
-        missing['search_regulations'] = f'search_regulations for {course} catalogue prerequisites and applicable rules'
-    if not any(p.get('course', {}).get('code') == course for p in payloads):
-        missing['get_course_sections'] = f'get_course_sections for {course}'
-    return missing
-
-
-def followup_tool_request(missing):
-    if not missing:
-        return ''
-    return ("Continue the original question using the record already returned. "
-            "For a question answered fully by that record, give the answer now. "
-            "For a registration decision, request the missing evidence using the available functions: "
-            + '; '.join(missing.values()) + '.')
-
-
 def message_text(content) -> str:
     if isinstance(content, str):
         return content

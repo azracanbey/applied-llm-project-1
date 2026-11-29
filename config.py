@@ -33,10 +33,8 @@ RRF_CONSTANT = 60
 RRF_DENSE_WEIGHT = 1.0
 RRF_LEXICAL_WEIGHT = 1.0
 RETRIEVAL_PRESERVE_COURSE_CODES = True
-# 'transition' (submission): client lookup cues, a rebuilt evidence view for the final call and
-# deterministic citation formatting. 'baseline': the plain loop with the same system prompt.
+# 'transition' enables question-type tool routing and citation formatting.
 ADVISING_MODE = 'transition'
-ENABLE_RECORD_CHECKS = True  # Source-derived record comparisons are passed to the model as evidence.
 
 # Data
 DATA_DIR = ROOT / "data"

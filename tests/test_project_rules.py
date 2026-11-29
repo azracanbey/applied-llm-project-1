@@ -4,7 +4,6 @@ from pathlib import Path
 import re
 import unittest
 from src.application.assistant import SYSTEM_PROMPT
-from src.application.synthesis_views import BRIEF_PROMPT
 from src.domain.answer_validation import user_supplied_identifier
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,8 +31,8 @@ class ProjectRulesTests(unittest.TestCase):
             self.assertFalse(identifiers & forbidden, (name, identifiers & forbidden))
 
     def test_system_prompt_has_no_specific_student_or_course_id(self):
-        for prompt in (SYSTEM_PROMPT, BRIEF_PROMPT):
-            self.assertIsNone(re.search(r'\bS-\d+\b|\b[A-Z]{2,5}\d{3}\b', prompt))
+        prompt = SYSTEM_PROMPT
+        self.assertIsNone(re.search(r'\bS-\d+\b|\b[A-Z]{2,5}\d{3}\b', prompt))
 
     def test_only_user_messages_supply_record_identifiers(self):
         messages = [{'role': 'assistant', 'content': 'Possible id TEST-9'},

@@ -5,8 +5,8 @@ from src.domain.question_types import CATEGORIES, classify, required_tools
 
 
 class QuestionTypeTests(TestCase):
-    def test_categories_are_exactly_the_five_labels(self):
-        self.assertEqual(CATEGORIES, ('rule', 'course', 'student', 'combined', 'not_in_data'))
+    def test_categories_are_the_source_categories(self):
+        self.assertEqual(CATEGORIES, ('rule', 'course', 'student', 'combined'))
 
     def test_surface_features_choose_the_category(self):
         cases = {
@@ -14,7 +14,7 @@ class QuestionTypeTests(TestCase):
             'Which ZZZ810 section still has open seats?': ('course', False),
             'S-9001 here. What is my GPA?': ('student', False),
             'S-9001 here. Am I allowed to take ZZZ810?': ('combined', False),
-            'How much is the laboratory fee for ZZZ810?': ('not_in_data', False),
+            'How much is the laboratory fee for ZZZ810?': ('rule', False),
             'Do I have any holds on my record?': ('student', True),
             'Can I take ZZZ810 this spring?': ('combined', True),
             'Can I still join the waitlist for ZZZ810?': ('course', False),

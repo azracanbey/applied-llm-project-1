@@ -69,7 +69,7 @@ class TransitionModeTests(IsolatedAsyncioTestCase):
         self.assertEqual(result.answer, 'Final synthetic answer')
         self.assertIn('[fixture.pdf, p. 4]', final_input(model))
 
-    async def test_failed_prerequisite_grade_reaches_the_final_model_call(self):
+    async def test_tool_evidence_reaches_model_without_added_verdicts(self):
         failed = [{'course': 'ZZZ200', 'title': 'Fixture', 'credits': 3, 'term': 'Fall 2026', 'grade': 'D'}]
         tools = mcp_tools(student_record(completed=failed), 'Prerequisite: ZZZ200, with a grade of B or better.',
                           GRADE_TABLE)
@@ -78,25 +78,9 @@ class TransitionModeTests(IsolatedAsyncioTestCase):
                     call('search_regulations', id='3', query='fixture requirements')]
         model = Model([reply(calls=requests), reply('Synthetic answer')])
         result = await Assistant(model, tools).answer(f'{STUDENT_ID} here. May I enroll in {COURSE}?')
-        findings = str(model.seen[-1][-1]['content']).split('Verified findings for the original question:')[-1]
-        self.assertIn(f'{COURSE} requires ZZZ200 with B or better; the record shows D in ZZZ200', findings)
         self.assertEqual(result.model_calls, 2)
-
-    async def test_earned_credit_blocker_outranks_seat_findings_without_an_explicit_pair(self):
-        tools = mcp_tools(student_record(earned_credits=12),
-                          'Prerequisites: none.\nRestriction: advanced standing (30 or more earned credits).')
-        requests = [call('get_student_record', student_id=STUDENT_ID),
-                    call('get_course_sections', id='2', course_code=COURSE),
-                    call('search_regulations', id='3', query='fixture requirements')]
-        model = Model([reply(calls=requests), reply('Synthetic answer')])
-        # Two student-like tokens make the question an inexplicit pair for the advising notes.
-        result = await Assistant(model, tools).answer(f'My id is {STUDENT_ID}, not S-9002. Check {COURSE}.')
-        findings = str(model.seen[-1][-1]['content']).split('Verified findings for the original question:')[-1]
-        blocker = f'{STUDENT_ID} / {COURSE}: recorded earned credits = 12; required >= 30.'
-        self.assertIn(blocker, findings)
-        self.assertLess(findings.index(blocker), findings.index('8 free seats'))
-        self.assertIn('seat availability alone does not establish eligibility', findings)
-        self.assertEqual(result.model_calls, 2)
+        seen = [m['content'] for m in model.seen[-1] if m['role'] == 'tool']
+        self.assertEqual(seen, [output['content'] for output in result.tool_outputs])
 
     async def test_student_id_absent_from_user_messages_is_never_looked_up(self):
         tools = mcp_tools(student_record(), 'Prerequisites: none.')

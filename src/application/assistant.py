@@ -1,8 +1,4 @@
-"""Shared assistant with a handwritten tool loop and one persistent MCP session.
-
-ADVISING_MODE = 'transition' (submission) adds client-side lookup cues, a rebuilt evidence view
-for the final call and deterministic citation formatting; 'baseline' is the plain loop.
-"""
+"""Shared assistant with a handwritten tool loop and optional source routing."""
 from contextlib import asynccontextmanager
 from copy import deepcopy
 import json
@@ -12,11 +8,8 @@ import config
 from src.domain.schemas import AssistantResult, Source
 from src.domain.answer_validation import cited_sources, citation_issues, user_supplied_identifier
 from src.application.evidence_citations import finalize_citations
-from src.domain.tool_context import followup_tool_request, message_text, returned_payloads
-from src.domain.advising_context import status_lookup
-from src.application.synthesis_views import synthesis_messages
+from src.domain.tool_context import message_text, returned_payloads
 from src.domain.question_types import classify, required_tools
-from src.domain.evidence import build_comparisons, render_record_blockers, render_schedule_only
 
 SYSTEM_PROMPT = f'''You are Harbor University's registration advising assistant.
 The university data is fictional. The snapshot date is {config.DATA_AS_OF};
@@ -58,10 +51,6 @@ register, drop, send a message or change a record; every tool is read-only.
 Use the available read-only tools without asking permission to perform a lookup
 that the user has already requested. A section with seats is not by itself
 evidence of personal eligibility.
-Tool evidence may include source-extracted requirements and client-computed
-record comparisons. Their scope is limited: a failed recorded requirement is
-not satisfied by a free seat; passing the listed checks is not full eligibility.
-Explain unknown checks as unknown rather than treating them as passed.
 Answer in the user's language and address all parts of the question.'''
 
 
@@ -84,9 +73,6 @@ CLASS_EVIDENCE_FACTS = {
     'get_student_record': "The student's record has not been read.",
     'get_course_sections': "The course's sections have not been read.",
 }
-MISSING_ID_FACT = ('Evidence status: the user has not supplied a student id, so no personal record was read. '
-                   "If the answer depends on the user's own record, ask for their student id.")
-
 
 TOOL_ARGUMENTS = {'get_student_record': 'student_id', 'get_course_sections': 'course_code',
                   'search_regulations': 'query'}
@@ -124,7 +110,7 @@ class Assistant:
         start = len(messages)
         messages.append({'role': 'user', 'content': question})
         result = AssistantResult(answer='')
-        sources, passages, payloads = {}, [], []
+        sources, passages = {}, []
         model_calls = 0
         final_input = None
         advising = advising_enabled()
@@ -181,41 +167,17 @@ class Assistant:
                     content = (await self.tools[name].ainvoke(request)).content
                 except Exception as exc:
                     content = json.dumps({'error': f'{name} failed: {exc}'})
-                payloads.extend(returned_payloads(content))
                 if name == 'search_regulations':
                     passages.extend(returned_passages(content))
                     for source in returned_sources(content):
                         sources[(source.document, source.page)] = source
                 result.tool_outputs.append({'tool': name, 'args': args, 'call_id': request['id'], 'content': deepcopy(content)})
                 messages.append({'role': 'tool', 'tool_call_id': request['id'], 'content': content})
-            attach_record_checks()
 
-        def attach_record_checks():
-            """Carry source-derived record comparisons into the next model call."""
-            if not config.ENABLE_RECORD_CHECKS:
-                return
-            result.evidence_checks = build_comparisons(payloads, passages)
-            context_note = render_record_blockers(result.evidence_checks, payloads)
-            if not context_note and set(result.tools_used) == {'get_course_sections'}:
-                context_note = render_schedule_only(payloads)
-            if messages[-1]['role'] == 'tool' and (result.evidence_checks or context_note):
-                content = messages[-1]['content']
-                blocks = [{'type': 'text', 'text': content}] if isinstance(content, str) else list(content)
-                evidence = {'client_computed_record_comparisons': result.evidence_checks,
-                            'scope_of_available_evidence': context_note}
-                blocks.append({'type': 'text', 'text': json.dumps(evidence, ensure_ascii=False)})
-                messages[-1]['content'] = blocks
-
-        def transition_input():
-            """Transition mode: cue a missing lookup, or rebuild the evidence for the final call."""
-            missing = status_lookup(question, payloads)
-            continuation = followup_tool_request(missing)
-            if len(missing) == 1:
-                continuation = f"Request the outstanding evidence now: {next(iter(missing.values()))}. Use the real function."
-            if not missing:
-                missing = {name: CLASS_EVIDENCE_FACTS[name] for name in needed
-                           if name in self.tools and name not in result.tools_used}
-                continuation = ('Evidence status: ' + ' '.join(missing.values())) if missing else ''
+        def routed_input():
+            missing = {name: CLASS_EVIDENCE_FACTS[name] for name in needed
+                       if name in self.tools and name not in result.tools_used}
+            continuation = 'Evidence status: ' + ' '.join(missing.values()) if missing else ''
             if continuation and continuation not in prompted_followups:
                 # The installed llama3.2 template prints native tool schemas only on a final
                 # user-role message. This cue is local to the call and never enters history.
@@ -225,20 +187,13 @@ class Assistant:
                                            'content': continuation, 'offered_tools': offered})
                 runnable = self.unbound_model.bind_tools([self.tools[name] for name in offered])
                 return [*messages, {'role': 'user', 'content': continuation}], runnable, offered
-            view = synthesis_messages(messages, start, question, payloads, passages, result.evidence_checks)
-            if id_missing and not any(p.get('student') for p in payloads):
-                view = [*view[:-1], dict(view[-1], content=message_text(view[-1]['content']) + '\n' + MISSING_ID_FACT)]
-            return view, self.model, None
+            return messages, self.model, None
 
         try:
             while model_calls < config.MAX_ROUNDS:
                 model_messages, runnable, offered = messages, self.model, None
-                if advising and messages[-1]['role'] == 'tool':
-                    if model_calls + 1 < config.MAX_ROUNDS:
-                        model_messages, runnable, offered = transition_input()
-                    else:
-                        model_messages = synthesis_messages(messages, start, question, payloads, passages,
-                                                            result.evidence_checks)
+                if advising and messages[-1]['role'] == 'tool' and model_calls + 1 < config.MAX_ROUNDS:
+                    model_messages, runnable, offered = routed_input()
                 final_input = model_messages
                 reply = await invoke(runnable, model_messages)
                 calls = reply.tool_calls or []
@@ -297,7 +252,7 @@ async def open_assistant(progress=None, on_text=None):
 
     if not config.VECTOR_STORE_FILE.is_file():
         raise RuntimeError('Missing vectorstore.json. Run `uv run python index.py` first.')
-    server_args = [str(config.ROOT / 'mcp_server.py'), '--advising' if advising_enabled() else '--no-advising']
+    server_args = [str(config.ROOT / 'mcp_server.py')]
     client = MultiServerMCPClient({'harbor': {
         'command': sys.executable, 'args': server_args,
         'transport': 'stdio',
