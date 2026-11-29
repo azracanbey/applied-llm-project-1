@@ -103,7 +103,10 @@ def search_regulations(query: str) -> str:
         return json.dumps({'error': 'A nonempty search query is required.', 'passages': []})
     if vector_store is None:
         return json.dumps({'error': 'Regulation index is unavailable.', 'passages': []})
-    documents = retrieve_documents(query.strip())
+    # Regulations describe general policies; student identifiers belong to the record tool.
+    policy_query = re.sub(r'\bS-\d+\b', ' ', query, flags=re.IGNORECASE)
+    policy_query = ' '.join(policy_query.split()) or query.strip()
+    documents = retrieve_documents(policy_query)
     passages = []
     for doc in documents:
         passage = {'document': doc.metadata['document'], 'page': doc.metadata['page'],

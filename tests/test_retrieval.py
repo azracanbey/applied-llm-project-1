@@ -35,6 +35,11 @@ class RetrievalTests(unittest.TestCase):
             item.start()
             self.addCleanup(item.stop)
 
+    def test_regulation_search_keeps_course_code_and_omits_personal_id(self):
+        with patch.object(mcp_server, 'retrieve_documents', return_value=[]) as search:
+            mcp_server.search_regulations('Eligibility for s-9042   in ZZZ810')
+        search.assert_called_once_with('Eligibility for in ZZZ810')
+
     def test_similarity_selects_two_closest_vectors(self):
         with patch.object(config, 'RETRIEVAL_ALGORITHM', 'similarity'):
             selected = mcp_server.retrieve_documents('synthetic')
